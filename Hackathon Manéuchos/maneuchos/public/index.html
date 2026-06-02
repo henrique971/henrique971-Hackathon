@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Manéuchos — Bem-estar Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ── THEME TOKENS ── */
+:root{
+  --bg0:#07141a;--bg1:#0a1c24;--bg2:#0d2530;--bg3:#112e3b;
+  --border:#1e3d4d;--border2:#2a5268;
+  --text1:#d6edf5;--text2:#8fb8c8;--text3:#5a8899;
+  --accent:#2dd4a0;--accent2:#1a9e78;--accent-dim:rgba(45,212,160,.12);
+  --teal:#043746;--teal2:#072935;
+  --warn:#f5a623;--danger:#e05555;
+  --sidebar-w:220px;--nav-h:60px;
+  --radius:10px;--radius-lg:16px;
+  --trans:.2s ease;
+}
+[data-theme="light"]{
+  --bg0:#f0f4f5;--bg1:#ffffff;--bg2:#e8f0f3;--bg3:#dce8ed;
+  --border:#c5d9e2;--border2:#9bbccc;
+  --text1:#0d2530;--text2:#3a6070;--text3:#6a95a8;
+  --accent:#0f6e56;--accent2:#085041;--accent-dim:rgba(15,110,86,.1);
+  --teal:#e0eff4;--teal2:#cce3ec;
+}
+
+body{font-family:'DM Sans',sans-serif;background:var(--bg0);color:var(--text1);min-height:100vh;transition:background var(--trans),color var(--trans)}
+
+/* ── NAVBAR ── */
+nav.topbar{
+  position:fixed;top:0;left:0;right:0;height:var(--nav-h);
+  background:var(--bg1);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:0;z-index:1000;
+}
+.nav-logo{font-family:'Syne',sans-serif;font-size:1.25rem;font-weight:700;color:var(--accent);letter-spacing:-.01em;margin-right:auto}
+.nav-logo span{color:var(--text2);font-weight:400}
+.nav-links{display:flex;gap:2px;margin-right:16px}
+.nav-link{
+  padding:7px 14px;border-radius:8px;font-size:.85rem;font-weight:500;
+  color:var(--text2);cursor:pointer;border:none;background:none;
+  transition:background var(--trans),color var(--trans);white-space:nowrap;
+}
+.nav-link:hover{background:var(--accent-dim);color:var(--text1)}
+.nav-link.active{background:var(--accent-dim);color:var(--accent)}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.nav-btn{
+  width:36px;height:36px;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--text2);cursor:pointer;display:flex;
+  align-items:center;justify-content:center;font-size:1rem;transition:all var(--trans);position:relative;
+}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.avatar-btn{width:36px;height:36px;border-radius:50%;background:var(--accent2);color:#fff;font-weight:700;font-size:.8rem;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* Settings dropdown */
+.settings-drop{
+  position:absolute;top:48px;right:0;width:220px;
+  background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:12px;display:none;z-index:2000;
+  box-shadow:0 8px 32px rgba(0,0,0,.3);
+}
+.settings-drop.open{display:block}
+.settings-drop h4{font-size:.75rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.theme-row{display:flex;gap:6px}
+.theme-opt{
+  flex:1;padding:8px 6px;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg2);color:var(--text2);font-size:.78rem;font-weight:500;
+  cursor:pointer;text-align:center;transition:all var(--trans);
+}
+.theme-opt.active{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+
+/* ── LAYOUT ── */
+.app{display:flex;padding-top:var(--nav-h);min-height:100vh}
+.sidebar{
+  width:var(--sidebar-w);min-height:calc(100vh - var(--nav-h));
+  background:var(--bg1);border-right:1px solid var(--border);
+  padding:20px 12px;position:fixed;top:var(--nav-h);left:0;bottom:0;overflow-y:auto;
+  display:flex;flex-direction:column;gap:4px;
+}
+.sidebar-label{font-size:.7rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;padding:8px 10px 4px}
+.sidebar-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;
+  color:var(--text2);font-size:.88rem;font-weight:500;cursor:pointer;
+  border:none;background:none;width:100%;text-align:left;transition:all var(--trans);
+}
+.sidebar-item svg{width:17px;height:17px;flex-shrink:0;opacity:.7}
+.sidebar-item:hover{background:var(--accent-dim);color:var(--text1)}
+.sidebar-item.active{background:var(--accent-dim);color:var(--accent)}
+.sidebar-item.active svg{opacity:1}
+.sidebar-spacer{flex:1}
+.sidebar-footer{padding:10px 12px;border-top:1px solid var(--border);margin-top:8px}
+.sidebar-footer p{font-size:.75rem;color:var(--text3);line-height:1.5}
+
+.main{margin-left:var(--sidebar-w);flex:1;padding:32px 36px;min-height:calc(100vh - var(--nav-h))}
+
+/* ── SCREENS ── */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ── HOME SCREEN ── */
+.hero-band{
+  background:linear-gradient(135deg,var(--bg2) 0%,var(--teal2) 100%);
+  border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:48px 52px;margin-bottom:28px;position:relative;overflow:hidden;
+}
+.hero-band::before{
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,var(--accent-dim) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:var(--accent-dim);color:var(--accent);font-size:.75rem;font-weight:600;letter-spacing:.04em;margin-bottom:16px;border:1px solid rgba(45,212,160,.25)}
+.hero-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.hero-band h1{font-family:'Syne',sans-serif;font-size:2.1rem;font-weight:700;line-height:1.15;margin-bottom:14px;color:var(--text1)}
+.hero-band h1 em{color:var(--accent);font-style:normal}
+.hero-band p{font-size:1rem;color:var(--text2);max-width:540px;line-height:1.7;margin-bottom:24px}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn-primary{padding:10px 22px;border-radius:8px;background:var(--accent);color:#07141a;font-weight:600;font-size:.9rem;border:none;cursor:pointer;transition:opacity var(--trans)}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{padding:10px 22px;border-radius:8px;background:transparent;color:var(--text1);font-weight:500;font-size:.9rem;border:1px solid var(--border2);cursor:pointer;transition:all var(--trans)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.feat-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px 20px;transition:border-color var(--trans)}
+.feat-card:hover{border-color:var(--border2)}
+.feat-icon{width:36px;height:36px;border-radius:8px;background:var(--accent-dim);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.feat-icon svg{width:18px;height:18px;color:var(--accent)}
+.feat-card h3{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:600;margin-bottom:6px;color:var(--text1)}
+.feat-card p{font-size:.82rem;color:var(--text2);line-height:1.6}
+
+.home-how{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px 28px 24px;margin-bottom:28px}
+.section-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--text1);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.steps{display:flex;gap:0;counter-reset:step}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;padding:0 12px}
+.step:not(:last-child)::after{content:'';position:absolute;top:16px;left:calc(50% + 20px);right:calc(-50% + 20px);height:1px;background:var(--border);z-index:0}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:10px;position:relative;z-index:1}
+.step p{font-size:.8rem;color:var(--text2);line-height:1.5}
+
+/* ── PAINEL SCREEN ── */
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.panel-header h2{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700}
+.date-badge{font-size:.8rem;color:var(--text3);background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:5px 12px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px}
+.stat-label{font-size:.75rem;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.stat-val{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;color:var(--text1);line-height:1}
+.stat-sub{font-size:.75rem;color:var(--text3);margin-top:4px}
+.stat-card.accent-card{border-color:rgba(45,212,160,.3);background:var(--accent-dim)}
+.stat-card.accent-card .stat-val{color:var(--accent)}
+
+.panel-grid{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-bottom:18px}
+.chart-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px}
+.chart-card h3{font-size:.9rem;font-weight:600;color:var(--text1);margin-bottom:16px}
+.chart-wrap{height:220px;position:relative}
+.sites-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px}
+.sites-card h3{font-size:.9rem;font-weight:600;color:var(--text1);margin-bottom:16px}
+.site-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.site-row:last-child{border-bottom:none}
+.site-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.site-name{font-size:.85rem;color:var(--text2);flex:1}
+.site-time{font-size:.85rem;font-weight:600;color:var(--text1)}
+.site-bar-wrap{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.site-bar-fill{height:100%;border-radius:2px;transition:width .5s ease}
+
+.alert-card{background:var(--bg1);border:1px solid var(--warn);border-radius:var(--radius-lg);padding:18px 20px;display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.alert-icon{width:38px;height:38px;border-radius:8px;background:rgba(245,166,35,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.alert-icon svg{width:20px;height:20px;color:var(--warn)}
+.alert-text h4{font-size:.9rem;font-weight:600;color:var(--warn);margin-bottom:2px}
+.alert-text p{font-size:.8rem;color:var(--text2)}
+
+/* ── LIMITS SCREEN ── */
+.limits-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.limits-header h2{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700}
+.btn-add{display:flex;align-items:center;gap:7px;padding:9px 18px;border-radius:8px;background:var(--accent);color:#07141a;font-weight:600;font-size:.85rem;border:none;cursor:pointer;transition:opacity var(--trans)}
+.btn-add:hover{opacity:.85}
+.btn-add svg{width:16px;height:16px}
+
+.limits-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.limit-item{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 20px;display:flex;align-items:center;gap:16px;transition:border-color var(--trans)}
+.limit-item:hover{border-color:var(--border2)}
+.limit-favicon{width:36px;height:36px;border-radius:8px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.limit-info{flex:1}
+.limit-name{font-weight:600;font-size:.9rem;color:var(--text1);margin-bottom:2px}
+.limit-domain{font-size:.78rem;color:var(--text3)}
+.limit-badge{padding:3px 10px;border-radius:20px;font-size:.73rem;font-weight:600}
+.badge-daily{background:rgba(45,212,160,.12);color:var(--accent);border:1px solid rgba(45,212,160,.2)}
+.badge-permanent{background:rgba(224,85,85,.12);color:var(--danger);border:1px solid rgba(224,85,85,.2)}
+.limit-time{font-size:.85rem;color:var(--text2);text-align:right;min-width:80px}
+.limit-progress{margin-top:4px}
+.limit-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.limit-fill{height:100%;border-radius:2px;background:var(--accent)}
+.limit-fill.warn{background:var(--warn)}
+.limit-fill.danger{background:var(--danger)}
+.limit-actions{display:flex;gap:6px}
+.icon-btn{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--trans)}
+.icon-btn:hover{border-color:var(--border2);color:var(--text1)}
+.icon-btn.del:hover{border-color:var(--danger);color:var(--danger)}
+.icon-btn svg{width:14px;height:14px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity var(--trans)}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;transform:scale(.96);transition:transform var(--trans)}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-header h3{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700}
+.modal-close{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--trans)}
+.modal-close:hover{border-color:var(--danger);color:var(--danger)}
+.modal-close svg{width:14px;height:14px}
+
+.form-group{margin-bottom:16px}
+.form-label{font-size:.8rem;font-weight:600;color:var(--text2);margin-bottom:6px;display:block}
+.form-input{width:100%;padding:9px 12px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);color:var(--text1);font-size:.88rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color var(--trans)}
+.form-input:focus{border-color:var(--accent)}
+.form-hint{font-size:.75rem;color:var(--text3);margin-top:4px}
+
+.radio-group{display:flex;flex-direction:column;gap:8px}
+.radio-opt{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:8px;border:1px solid var(--border);cursor:pointer;transition:all var(--trans)}
+.radio-opt:hover{border-color:var(--border2)}
+.radio-opt.selected{border-color:var(--accent);background:var(--accent-dim)}
+.radio-opt input[type=radio]{accent-color:var(--accent);width:14px;height:14px}
+.radio-opt-label{font-size:.88rem;font-weight:500;color:var(--text1)}
+.radio-opt-desc{font-size:.75rem;color:var(--text3)}
+
+.accordion{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:8px}
+.accordion-body{padding:14px;background:var(--bg0);display:none}
+.accordion-body.open{display:block}
+
+.days-grid{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.day-chip{padding:5px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:.78rem;font-weight:500;cursor:pointer;transition:all var(--trans)}
+.day-chip.active{border-color:var(--accent);background:var(--accent-dim);color:var(--accent)}
+
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.duration-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dur-chip{padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:.8rem;font-weight:500;cursor:pointer;transition:all var(--trans)}
+.dur-chip.active{border-color:var(--accent);background:var(--accent-dim);color:var(--accent)}
+
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.btn-cancel{padding:9px 18px;border-radius:8px;background:var(--bg2);color:var(--text2);font-size:.88rem;font-weight:500;border:1px solid var(--border);cursor:pointer;transition:all var(--trans)}
+.btn-cancel:hover{color:var(--text1)}
+.btn-save{padding:9px 20px;border-radius:8px;background:var(--accent);color:#07141a;font-size:.88rem;font-weight:600;border:none;cursor:pointer;transition:opacity var(--trans)}
+.btn-save:hover{opacity:.85}
+
+/* ── POINTS SCREEN ── */
+.points-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.points-header h2{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700}
+.points-hero{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px 32px;display:flex;align-items:center;gap:32px;margin-bottom:20px}
+.points-circle{width:100px;height:100px;border-radius:50%;background:var(--accent-dim);border:2px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.points-big{font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color:var(--accent);line-height:1}
+.points-lbl{font-size:.7rem;color:var(--text3);margin-top:2px}
+.points-info h3{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:6px}
+.points-info p{font-size:.85rem;color:var(--text2);line-height:1.6;max-width:380px}
+.next-reset{font-size:.78rem;color:var(--text3);margin-top:8px;display:flex;align-items:center;gap:5px}
+.next-reset svg{width:13px;height:13px}
+
+.scoring-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.score-rule{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 16px;text-align:center;transition:border-color var(--trans)}
+.score-rule:hover{border-color:var(--border2)}
+.score-pts{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:700;color:var(--accent);margin-bottom:6px}
+.score-pts span{font-size:.9rem;font-weight:500}
+.score-rule p{font-size:.8rem;color:var(--text2);line-height:1.5}
+
+.history-card{background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px}
+.history-card h3{font-size:.9rem;font-weight:600;color:var(--text1);margin-bottom:16px}
+.history-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.history-row:last-child{border-bottom:none}
+.hist-date{font-size:.78rem;color:var(--text3);min-width:80px}
+.hist-desc{flex:1;font-size:.85rem;color:var(--text2)}
+.hist-pts{font-size:.9rem;font-weight:700;color:var(--accent);min-width:60px;text-align:right}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 18px;border-radius:10px;font-size:.85rem;font-weight:500;display:flex;align-items:center;gap:10px;max-width:320px;animation:slideUp .3s ease;border:1px solid}
+.toast.success{background:rgba(45,212,160,.12);border-color:rgba(45,212,160,.3);color:var(--accent)}
+.toast.warn{background:rgba(245,166,35,.12);border-color:rgba(245,166,35,.3);color:var(--warn)}
+.toast svg{width:16px;height:16px;flex-shrink:0}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:48px 20px;color:var(--text3)}
+.empty svg{width:40px;height:40px;opacity:.4;margin-bottom:12px}
+.empty p{font-size:.9rem}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{display:none}
+  .main{margin-left:0;padding:20px 16px}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .panel-grid{grid-template-columns:1fr}
+  .feature-grid{grid-template-columns:repeat(2,1fr)}
+  .scoring-grid{grid-template-columns:1fr}
+  .steps{flex-direction:column;gap:12px}
+  .step:not(:last-child)::after{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="topbar">
+  <div class="nav-logo">Manéu<span>chos</span></div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="goScreen('home',this)">Início</button>
+    <button class="nav-link" onclick="goScreen('painel',this)">Painel</button>
+    <button class="nav-link" onclick="goScreen('limits',this)">Limites de Uso</button>
+    <button class="nav-link" onclick="goScreen('points',this)">Pontos</button>
+  </div>
+  <div class="nav-actions">
+    <div style="position:relative">
+      <button class="nav-btn" id="settingsBtn" onclick="toggleSettings()" title="Configurações">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <div class="settings-drop" id="settingsDrop">
+          <h4>Tema</h4>
+          <div class="theme-row">
+            <div class="theme-opt active" id="optDark" onclick="setTheme('dark',event)">🌙 Escuro</div>
+            <div class="theme-opt" id="optLight" onclick="setTheme('light',event)">☀️ Claro</div>
+          </div>
+        </div>
+      </button>
+    </div>
+    <button class="avatar-btn" title="Usuário">MN</button>
+  </div>
+</nav>
+
+<!-- ── APP ── -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Menu</div>
+    <button class="sidebar-item active" onclick="goScreen('home',null,'home')" id="sb-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Início
+    </button>
+    <button class="sidebar-item" onclick="goScreen('painel',null,'painel')" id="sb-painel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Painel
+    </button>
+    <button class="sidebar-item" onclick="goScreen('limits',null,'limits')" id="sb-limits">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Limite de Uso
+    </button>
+    <button class="sidebar-item" onclick="goScreen('points',null,'points')" id="sb-points">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Pontos
+    </button>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-footer">
+      <p>Manéuchos v1.0<br>Bem-estar digital</p>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ══ HOME ══ -->
+    <section class="screen active" id="screen-home">
+      <div class="hero-band">
+        <div class="hero-tag"><span class="dot"></span>Bem-estar Digital</div>
+        <h1>Cuide do seu foco.<br><em>Domine seu tempo.</em></h1>
+        <p>O Manéuchos te ajuda a monitorar quanto tempo você passa nos sites que mais distraem — e a criar limites conscientes para que você decida como usar cada hora do seu dia, sem culpa e sem bloqueios agressivos.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="goScreen('painel',null,'painel')">Ver meu painel</button>
+          <button class="btn-ghost" onclick="goScreen('limits',null,'limits')">Definir limites</button>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <h3>Controle de tempo real</h3>
+          <p>Monitore quanto tempo você usa em cada site, com gráficos claros por dia e semana.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <h3>Limites inteligentes</h3>
+          <p>Defina limites diários por domínio ou bloqueios permanentes. Você escolhe as regras.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+          <h3>Sistema de recompensas</h3>
+          <p>Ganhe pontos ao cumprir metas de foco. Troque por temas e personalizações visuais.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
+          <h3>Alertas conscientes</h3>
+          <p>Receba avisos com 10 minutos de antecedência. Frases de apoio, nunca punições.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3>Janela de edição</h3>
+          <p>Você define um horário específico para alterar os limites — protegendo decisões impulsivas.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <h3>Estatísticas detalhadas</h3>
+          <p>Veja a evolução do seu foco ao longo dos dias com gráficos e rankings de uso.</p>
+        </div>
+      </div>
+
+      <div class="home-how">
+        <div class="section-title">Como funciona</div>
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><p>Cadastre-se e faça login na plataforma</p></div>
+          <div class="step"><div class="step-num">2</div><p>Adicione os sites que deseja monitorar</p></div>
+          <div class="step"><div class="step-num">3</div><p>Defina limites diários ou bloqueios</p></div>
+          <div class="step"><div class="step-num">4</div><p>Acompanhe seu progresso no painel</p></div>
+          <div class="step"><div class="step-num">5</div><p>Ganhe pontos e desbloqueie recompensas</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ PAINEL ══ -->
+    <section class="screen" id="screen-painel">
+      <div class="panel-header">
+        <h2>Painel</h2>
+        <div class="date-badge" id="dateBadge"></div>
+      </div>
+
+      <div class="alert-card" id="alertCard" style="display:none">
+        <div class="alert-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div class="alert-text">
+          <h4>Atenção: faltam 10 minutos!</h4>
+          <p id="alertMsg">Você está perto do limite de instagram.com. Que tal fazer uma pausa?</p>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card accent-card">
+          <div class="stat-label">Tempo de Foco Hoje</div>
+          <div class="stat-val">2h 14m</div>
+          <div class="stat-sub">+18% que ontem</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sites Monitorados</div>
+          <div class="stat-val" id="statSites">3</div>
+          <div class="stat-sub">limites ativos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tempo em Distrações</div>
+          <div class="stat-val">47m</div>
+          <div class="stat-sub">dentro do limite</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pontos Acumulados</div>
+          <div class="stat-val" id="statPoints">0</div>
+          <div class="stat-sub">pts totais</div>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="chart-card">
+          <h3>Uso da semana — tempo em distrações (min)</h3>
+          <div class="chart-wrap"><canvas id="weekChart"></canvas></div>
+        </div>
+        <div class="chart-card" style="display:flex;flex-direction:column">
+          <h3>Distribuição de hoje</h3>
+          <div class="chart-wrap" style="height:200px"><canvas id="pieChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="sites-card">
+        <h3>Sites com mais tempo hoje</h3>
+        <div class="site-row">
+          <div class="site-dot" style="background:#e05555"></div>
+          <div class="site-name">instagram.com</div>
+          <div class="site-bar-wrap"><div class="site-bar-fill" style="width:72%;background:#e05555"></div></div>
+          <div class="site-time">36min</div>
+        </div>
+        <div class="site-row">
+          <div class="site-dot" style="background:#f5a623"></div>
+          <div class="site-name">youtube.com</div>
+          <div class="site-bar-wrap"><div class="site-bar-fill" style="width:22%;background:#f5a623"></div></div>
+          <div class="site-time">11min</div>
+        </div>
+        <div class="site-row">
+          <div class="site-dot" style="background:#2dd4a0"></div>
+          <div class="site-name">twitter.com</div>
+          <div class="site-bar-wrap"><div class="site-bar-fill" style="width:0%;background:#2dd4a0"></div></div>
+          <div class="site-time">0min</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ LIMITS ══ -->
+    <section class="screen" id="screen-limits">
+      <div class="limits-header">
+        <h2>Limite de Uso</h2>
+        <button class="btn-add" onclick="openModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Adicionar novo limite
+        </button>
+      </div>
+
+      <div class="limits-list" id="limitsList">
+        <!-- populated by JS -->
+      </div>
+
+      <div class="empty" id="limitsEmpty" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <p>Nenhum limite definido ainda.<br>Clique em <strong>Adicionar novo limite</strong> para começar.</p>
+      </div>
+    </section>
+
+    <!-- ══ POINTS ══ -->
+    <section class="screen" id="screen-points">
+      <div class="points-header">
+        <h2>Pontos & Recompensas</h2>
+      </div>
+
+      <div class="points-hero">
+        <div class="points-circle">
+          <div class="points-big" id="pointsDisplay">0</div>
+          <div class="points-lbl">pontos</div>
+        </div>
+        <div class="points-info">
+          <h3>Seu saldo atual</h3>
+          <p>Você ganha pontos todo dia ao cumprir seus limites sem precisar ser bloqueado. Ao final de cada dia (23:59), o sistema verifica automaticamente suas metas e atualiza sua pontuação.</p>
+          <div class="next-reset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Próxima verificação: hoje às 23:59
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-bottom:14px">Como ganhar pontos</div>
+      <div class="scoring-grid">
+        <div class="score-rule">
+          <div class="score-pts">20 <span>pts</span></div>
+          <p>Não tentou abrir o site bloqueado nenhuma vez no dia</p>
+        </div>
+        <div class="score-rule">
+          <div class="score-pts">10 <span>pts</span></div>
+          <p>Não ultrapassou limite diário de 1h ou menos definido para um site</p>
+        </div>
+        <div class="score-rule">
+          <div class="score-pts">5 <span>pts</span></div>
+          <p>Não ultrapassou limite diário de 2h ou mais definido para um site</p>
+        </div>
+      </div>
+
+      <div class="history-card">
+        <h3>Histórico de pontos</h3>
+        <div id="historyList">
+          <div class="history-row">
+            <div class="hist-date">Hoje</div>
+            <div class="hist-desc">Sem movimentações ainda hoje. Continue focado!</div>
+            <div class="hist-pts" style="color:var(--text3)">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══ MODAL ADICIONAR LIMITE ══ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Novo Limite de Uso</h3>
+      <button class="modal-close" onclick="closeModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Domínio do site *</label>
+      <input class="form-input" id="inputDomain" placeholder="ex: instagram.com" type="text"/>
+      <div class="form-hint">Digite apenas o domínio, sem https://</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nome do limite *</label>
+      <input class="form-input" id="inputName" placeholder="ex: Instagram noturno" type="text"/>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tipo de limitação *</label>
+      <div class="radio-group">
+        <label class="radio-opt" id="optPerm" onclick="selectType('permanent')">
+          <input type="radio" name="limitType" value="permanent"/>
+          <div>
+            <div class="radio-opt-label">🔒 Bloquear permanentemente</div>
+            <div class="radio-opt-desc">Selecione dias e horários de bloqueio</div>
+          </div>
+        </label>
+        <div class="accordion">
+          <div class="accordion-body" id="bodyPermanent">
+            <label class="form-label" style="margin-bottom:8px">Dias da semana</label>
+            <div class="days-grid">
+              <div class="day-chip" onclick="toggleDay(this,'seg')">Seg</div>
+              <div class="day-chip" onclick="toggleDay(this,'ter')">Ter</div>
+              <div class="day-chip" onclick="toggleDay(this,'qua')">Qua</div>
+              <div class="day-chip" onclick="toggleDay(this,'qui')">Qui</div>
+              <div class="day-chip" onclick="toggleDay(this,'sex')">Sex</div>
+              <div class="day-chip" onclick="toggleDay(this,'sab')">Sáb</div>
+              <div class="day-chip" onclick="toggleDay(this,'dom')">Dom</div>
+            </div>
+            <div class="time-row">
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Início do bloqueio</label>
+                <input class="form-input" id="blockStart" type="time" value="22:00"/>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Fim do bloqueio</label>
+                <input class="form-input" id="blockEnd" type="time" value="08:00"/>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <label class="radio-opt" id="optDaily" onclick="selectType('daily')">
+          <input type="radio" name="limitType" value="daily"/>
+          <div>
+            <div class="radio-opt-label">⏱ Definir limite diário</div>
+            <div class="radio-opt-desc">Bloqueia após atingir o tempo definido</div>
+          </div>
+        </label>
+        <div class="accordion">
+          <div class="accordion-body" id="bodyDaily">
+            <label class="form-label" style="margin-bottom:8px">Limite de tempo por dia</label>
+            <div class="duration-chips">
+              <div class="dur-chip" onclick="selectDur(this,'15min')">15 min</div>
+              <div class="dur-chip" onclick="selectDur(this,'30min')">30 min</div>
+              <div class="dur-chip" onclick="selectDur(this,'1h')">1 hora</div>
+              <div class="dur-chip" onclick="selectDur(this,'2h')">2 horas</div>
+              <div class="dur-chip" onclick="selectDur(this,'3h')">3 horas</div>
+              <div class="dur-chip" onclick="selectDur(this,'4h')">4 horas</div>
+            </div>
+            <div style="margin-top:12px">
+              <label class="form-label">Ou insira um valor personalizado (minutos)</label>
+              <input class="form-input" id="customDur" type="number" min="5" max="480" placeholder="ex: 45"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveLimit()">Salvar limite</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ── STATE ── */
+let limits = [];
+let totalPoints = 0;
+let pointsHistory = [];
+let selectedType = null;
+let selectedDur = null;
+let selectedDays = [];
+let weekChart, pieChart;
+
+/* ── NAVIGATION ── */
+function goScreen(id, navBtn, sbKey) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+
+  document.querySelectorAll('.nav-link').forEach(b=>b.classList.remove('active'));
+  if(navBtn) navBtn.classList.add('active');
+
+  document.querySelectorAll('.sidebar-item').forEach(b=>b.classList.remove('active'));
+  if(sbKey) document.getElementById('sb-'+sbKey)?.classList.add('active');
+
+  if(id==='painel') initCharts();
+  if(id==='points'){
+    document.getElementById('pointsDisplay').textContent = totalPoints;
+    renderHistory();
+  }
+}
+
+/* ── SETTINGS / THEME ── */
+function toggleSettings(){
+  const drop = document.getElementById('settingsDrop');
+  drop.classList.toggle('open');
+}
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#settingsBtn')) document.getElementById('settingsDrop').classList.remove('open');
+});
+function setTheme(t, e){
+  e.stopPropagation();
+  document.documentElement.setAttribute('data-theme', t==='light'?'light':'');
+  document.getElementById('optDark').classList.toggle('active', t==='dark');
+  document.getElementById('optLight').classList.toggle('active', t==='light');
+  if(weekChart) weekChart.destroy(), weekChart=null;
+  if(pieChart)  pieChart.destroy(),  pieChart=null;
+  if(document.getElementById('screen-painel').classList.contains('active')) initCharts();
+}
+
+/* ── DATE ── */
+(function(){
+  const d=new Date();
+  const opts={weekday:'long',day:'numeric',month:'long'};
+  const str=d.toLocaleDateString('pt-BR',opts);
+  const el=document.getElementById('dateBadge');
+  if(el) el.textContent=str.charAt(0).toUpperCase()+str.slice(1);
+})();
+
+/* ── CHARTS ── */
+function getComputedColor(v){
+  return getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+}
+function initCharts(){
+  if(weekChart || pieChart) return;
+  const isDark = !document.documentElement.getAttribute('data-theme');
+  const textColor = isDark ? '#8fb8c8' : '#3a6070';
+  const gridColor = isDark ? '#1e3d4d' : '#c5d9e2';
+
+  const wCtx = document.getElementById('weekChart').getContext('2d');
+  weekChart = new Chart(wCtx, {
+    type:'bar',
+    data:{
+      labels:['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],
+      datasets:[{
+        label:'Distrações (min)',
+        data:[42,67,28,91,55,38,47],
+        backgroundColor:'rgba(45,212,160,.25)',
+        borderColor:'rgba(45,212,160,.8)',
+        borderWidth:2,
+        borderRadius:5,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:textColor},grid:{color:gridColor,lineWidth:.5}},
+        y:{ticks:{color:textColor},grid:{color:gridColor,lineWidth:.5}}
+      }
+    }
+  });
+
+  const pCtx = document.getElementById('pieChart').getContext('2d');
+  pieChart = new Chart(pCtx, {
+    type:'doughnut',
+    data:{
+      labels:['Foco','Instagram','YouTube','Twitter'],
+      datasets:[{
+        data:[134,36,11,0],
+        backgroundColor:['rgba(45,212,160,.8)','rgba(224,85,85,.8)','rgba(245,166,35,.8)','rgba(90,136,153,.4)'],
+        borderWidth:0,
+        hoverOffset:4,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{
+          position:'bottom',
+          labels:{color:textColor,boxWidth:10,padding:10,font:{size:11}}
+        }
+      }
+    }
+  });
+}
+
+/* ── MODAL ── */
+function openModal(){
+  selectedType=null; selectedDur=null; selectedDays=[];
+  document.getElementById('inputDomain').value='';
+  document.getElementById('inputName').value='';
+  document.getElementById('customDur').value='';
+  document.querySelectorAll('.radio-opt').forEach(o=>o.classList.remove('selected'));
+  document.querySelectorAll('.accordion-body').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('.day-chip').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.dur-chip').forEach(c=>c.classList.remove('active'));
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+document.getElementById('modalOverlay').addEventListener('click',e=>{
+  if(e.target===e.currentTarget) closeModal();
+});
+
+function selectType(t){
+  selectedType=t;
+  document.getElementById('optPerm').classList.toggle('selected',t==='permanent');
+  document.getElementById('optDaily').classList.toggle('selected',t==='daily');
+  document.getElementById('bodyPermanent').classList.toggle('open',t==='permanent');
+  document.getElementById('bodyDaily').classList.toggle('open',t==='daily');
+}
+function toggleDay(el,d){
+  el.classList.toggle('active');
+  if(el.classList.contains('active')) selectedDays.push(d);
+  else selectedDays=selectedDays.filter(x=>x!==d);
+}
+function selectDur(el,v){
+  document.querySelectorAll('.dur-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  selectedDur=v;
+  document.getElementById('customDur').value='';
+}
+
+/* ── SAVE LIMIT ── */
+const EMOJIS={'instagram.com':'📷','youtube.com':'▶️','twitter.com':'🐦','facebook.com':'👤','tiktok.com':'🎵','whatsapp.com':'💬','reddit.com':'🤖','twitch.tv':'🎮'};
+function getEmoji(domain){return EMOJIS[domain.toLowerCase()]||'🌐';}
+
+function saveLimit(){
+  const domain = document.getElementById('inputDomain').value.trim();
+  const name   = document.getElementById('inputName').value.trim();
+  const custom = document.getElementById('customDur').value;
+
+  if(!domain){showToast('Informe o domínio do site.','warn');return;}
+  if(!name){showToast('Dê um nome para o limite.','warn');return;}
+  if(!selectedType){showToast('Escolha o tipo de limitação.','warn');return;}
+  if(selectedType==='permanent' && selectedDays.length===0){showToast('Selecione ao menos um dia.','warn');return;}
+  if(selectedType==='daily' && !selectedDur && !custom){showToast('Defina o tempo limite diário.','warn');return;}
+
+  const dur = custom ? custom+'min' : selectedDur;
+  const limit = {
+    id: Date.now(),
+    domain, name,
+    type: selectedType,
+    days: [...selectedDays],
+    dur,
+    blockStart: document.getElementById('blockStart').value,
+    blockEnd:   document.getElementById('blockEnd').value,
+    used: 0,
+  };
+
+  limits.push(limit);
+  closeModal();
+  renderLimits();
+  updateStatSites();
+  showToast(`Limite "${name}" salvo com sucesso!`,'success');
+}
+
+function renderLimits(){
+  const list  = document.getElementById('limitsList');
+  const empty = document.getElementById('limitsEmpty');
+  if(limits.length===0){list.innerHTML='';empty.style.display='flex';return;}
+  empty.style.display='none';
+  list.innerHTML = limits.map(l=>{
+    const isPerm = l.type==='permanent';
+    const pct    = isPerm?0:Math.min(Math.round((l.used/(parseDur(l.dur)||120))*100),100);
+    const fillCls= pct>=90?'danger':pct>=70?'warn':'';
+    const detail = isPerm
+      ? `${l.days.map(d=>d.charAt(0).toUpperCase()+d.slice(1)).join(', ')} · ${l.blockStart}–${l.blockEnd}`
+      : `${l.dur}/dia`;
+    return `
+    <div class="limit-item">
+      <div class="limit-favicon">${getEmoji(l.domain)}</div>
+      <div class="limit-info">
+        <div class="limit-name">${l.name}</div>
+        <div class="limit-domain">${l.domain} · ${detail}</div>
+        ${!isPerm?`<div class="limit-progress"><div class="limit-bar"><div class="limit-fill ${fillCls}" style="width:${pct}%"></div></div></div>`:''}
+      </div>
+      <span class="limit-badge ${isPerm?'badge-permanent':'badge-daily'}">${isPerm?'Permanente':'Diário'}</span>
+      <div class="limit-time">${isPerm?'—':`${l.used}min / ${l.dur}`}</div>
+      <div class="limit-actions">
+        <button class="icon-btn del" onclick="deleteLimit(${l.id})" title="Excluir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function parseDur(s){
+  if(!s) return 60;
+  if(s.endsWith('h')) return parseInt(s)*60;
+  if(s.endsWith('min')) return parseInt(s);
+  return 60;
+}
+
+function deleteLimit(id){
+  limits=limits.filter(l=>l.id!==id);
+  renderLimits();
+  updateStatSites();
+  showToast('Limite removido.','warn');
+}
+
+function updateStatSites(){
+  const el=document.getElementById('statSites');
+  if(el) el.textContent=limits.length;
+}
+
+/* ── PONTUAÇÃO ── */
+function checkPoints(){
+  let gained=0;
+  const today=new Date().toLocaleDateString('pt-BR');
+  limits.forEach(l=>{
+    if(l.type==='permanent'){
+      gained+=20;
+      pointsHistory.unshift({date:today,desc:`Não tentou acessar ${l.domain}`,pts:20});
+    } else {
+      const maxMin=parseDur(l.dur);
+      const pts=maxMin<=60?10:5;
+      if(l.used<maxMin){
+        gained+=pts;
+        pointsHistory.unshift({date:today,desc:`Meta cumprida em ${l.domain}`,pts});
+      }
+    }
+  });
+  if(gained>0){
+    totalPoints+=gained;
+    document.getElementById('statPoints').textContent=totalPoints;
+    document.getElementById('pointsDisplay').textContent=totalPoints;
+    showToast(`+${gained} pontos! Você cumpriu as metas de hoje 🎉`,'success');
+    renderHistory();
+  }
+}
+
+function renderHistory(){
+  const el=document.getElementById('historyList');
+  if(!el) return;
+  if(pointsHistory.length===0){
+    el.innerHTML='<div class="history-row"><div class="hist-date">Hoje</div><div class="hist-desc">Continue focado para ganhar pontos às 23:59!</div><div class="hist-pts" style="color:var(--text3)">—</div></div>';
+    return;
+  }
+  el.innerHTML=pointsHistory.map(h=>`
+    <div class="history-row">
+      <div class="hist-date">${h.date}</div>
+      <div class="hist-desc">${h.desc}</div>
+      <div class="hist-pts">+${h.pts}</div>
+    </div>`).join('');
+}
+
+/* Simula 23:59 para demo */
+function simulateDayEnd(){
+  if(limits.length===0){showToast('Adicione limites primeiro!','warn');return;}
+  checkPoints();
+}
+
+/* ── TOAST ── */
+function showToast(msg, type='success'){
+  const wrap=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icon=type==='success'
+    ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>'
+    :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>';
+  t.innerHTML=icon+msg;
+  wrap.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+/* ── INIT ── */
+renderLimits();
+
+/* Simula alerta de 10 min após 3s para demo */
+setTimeout(()=>{
+  const card=document.getElementById('alertCard');
+  if(card) card.style.display='flex';
+},3000);
+</script>
+</body>
+</html>
